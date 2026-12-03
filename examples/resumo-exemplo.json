@@ -1,0 +1,14 @@
+{
+  "processId": "PROC-EXEMPLO-001",
+  "name": "Demonstração local",
+  "description": "Exemplo sem dados reais",
+  "initialNote": "Dados fictícios para documentação",
+  "status": "finalizado",
+  "startedAt": "2026-12-03T18:00:00.000Z",
+  "finishedAt": "2026-12-03T18:02:00.000Z",
+  "eventCount": 3,
+  "segmentCount": 1,
+  "segments": [
+    {"id":"SEG-001","file":"segmento-001.jsonl","status":"finalizado","startedAt":"2026-12-03T18:00:00.000Z","endedAt":"2026-12-03T18:02:00.000Z","eventCount":3}
+  ]
+}

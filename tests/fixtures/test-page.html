@@ -1,0 +1,5 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Fixture Process Recorder</title></head><body>
+<h1>Fixture local</h1>
+<form id="demo-form"><label for="city">Cidade</label><input id="city" name="city" placeholder="Cidade"><label for="password">Senha</label><input id="password" name="password" type="password"><label><input id="agree" name="agree" type="checkbox"> Aceito</label><select id="kind" name="kind"><option value="a">A</option><option value="b">B</option></select><button id="save" type="submit">Salvar</button></form><button id="message" type="button">Mostrar mensagem</button><div id="out" role="status"></div><a href="second.html">Segunda página</a>
+<script>document.querySelector('#demo-form').addEventListener('submit',e=>e.preventDefault()); document.querySelector('#message').onclick=()=>document.querySelector('#out').textContent='Operação concluída';</script>
+</body></html>

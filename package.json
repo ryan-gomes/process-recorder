@@ -1,0 +1,20 @@
+{
+  "name": "process-recorder",
+  "version": "0.1.0",
+  "description": "Observador local de processos manuais em navegadores Chrome, com persistência incremental e foco em privacidade.",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "test:browser": "node tests/browser-smoke.test.js",
+    "prepare": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.56.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,27 @@
+node_modules/
+.env
+.env.*
+*.log
+logs/
+dados/processos/
+data/processes/
+playwright-report/
+test-results/
+artifacts/
+*.zip
+*.exe
+*.crash
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Perfis temporários e credenciais locais do navegador
+browser-profile/
+chrome-profile/
+user-data-dir/
+
+# Arquivos de recuperação e temporários
+*.tmp
+*.partial
+*.lock
