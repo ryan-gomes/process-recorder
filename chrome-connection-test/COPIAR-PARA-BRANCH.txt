@@ -1,0 +1,18 @@
+Copie todo o conteúdo desta pasta para:
+
+chrome-connection-test\
+
+na raiz do clone local do repositório process-recorder, na branch:
+
+poc/chrome-connection-test
+
+Depois execute no PowerShell:
+
+npm test --prefix .\chrome-connection-test
+git status --short
+git add -- chrome-connection-test/
+git diff --cached --name-status
+git commit -m "feat: complete Chrome connection PoC"
+git push
+
+Antes do commit, todos os caminhos listados devem começar com chrome-connection-test/.

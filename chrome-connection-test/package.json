@@ -1,0 +1,14 @@
+{
+  "name": "chrome-connection-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PoC segura para diagnosticar conexão autorizada ao Chrome habitual.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  }
+}
