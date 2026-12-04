@@ -9,9 +9,10 @@ Tipos previstos:
 - `input_changed`, `checkbox_changed`, `radio_changed`, `select_changed`
 - `form_submit`
 - `ui_message`
+- `human_validation_detected`: indica CAPTCHA ou outra validação humana por metadados, sem registrar a resposta ou o conteúdo da validação.
 - `segment_paused`, `segment_resumed`, `process_finalized`, `segment_interrupted`
 
-`page.url` é sanitizada para manter somente protocolo, host e caminho. `page.domain` é o hostname. Elementos possuem tag, id, classes, name, type, placeholder, label, texto visível limitado e seletor quando confiável. Valores de campos não são padrão: só aparecem como `valueState` quando a política os classifica como seguros.
+`page.url` e `navigation.url` são sanitizadas para manter somente protocolo, host e caminho. `page.domain` é o hostname. Elementos possuem tag, id, classes, name, type, placeholder, label, texto visível limitado e seletor quando confiável. Valores de campos não são padrão: só aparecem como `valueState` quando a política os classifica como seguros.
 
 Exemplo sanitizado:
 

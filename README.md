@@ -1,6 +1,6 @@
 # Process Recorder
 
-Gravador local e conservador de procedimentos manuais realizados em navegadores. A aplicação observa uma instância isolada do Chrome/Chromium e registra eventos técnicos suficientes para analisar posteriormente um processo operacional. Ela **não automatiza decisões, cliques, preenchimentos, autenticação ou CAPTCHA**.
+Gravador local e conservador de procedimentos manuais realizados em navegadores. A aplicação observa uma instância controlada do Chrome/Chromium e registra eventos técnicos suficientes para analisar posteriormente um processo operacional. Ela **não automatiza decisões, cliques, preenchimentos, autenticação ou CAPTCHA**.
 
 > **Estado da entrega:** MVP funcional em Node.js + Playwright. A captura é local, incremental e orientada à privacidade. Testes devem usar somente ambientes locais ou de demonstração.
 
@@ -29,7 +29,7 @@ npm install
 npx playwright install chromium
 ```
 
-No Windows, também é possível executar `INICIAR.bat`; na primeira execução ele prepara automaticamente as dependências e o navegador Playwright, desde que o Node.js esteja instalado e haja conexão para o download inicial.
+No Windows, execute `INICIAR.bat` para o modo recomendado com perfil isolado. Na primeira execução ele prepara automaticamente as dependências e o navegador Playwright, desde que o Node.js esteja instalado e haja conexão para o download inicial. Para usar os dados já disponíveis no Chrome, execute separadamente `INICIAR-COM-PERFIL.bat`. Esse segundo arquivo inicia a mesma aplicação em modo de perfil existente e solicita confirmação do caminho e do uso do perfil.
 
 ## Uso
 
@@ -37,15 +37,19 @@ No Windows, também é possível executar `INICIAR.bat`; na primeira execução 
 npm start
 ```
 
-O menu permite iniciar ou retomar um processo. Durante a gravação, digite:
+Depois de iniciar a gravação, um menu numerado é reapresentado continuamente. O operador pode escolher:
 
-- `PAUSAR`: fecha o segmento atual, registra o intervalo e mantém o navegador aberto.
-- `RETOMAR`: cria novo segmento com o mesmo processo.
-- `STATUS`: mostra estado, segmento e quantidade de eventos.
-- `AJUDA`: mostra os comandos disponíveis.
-- `FINALIZAR`: encerra o processo e gera/atualiza o relatório.
+- `1 - Pausar`: fecha o segmento atual, registra o intervalo e mantém o navegador aberto.
+- `2 - Retomar`: cria novo segmento com o mesmo processo.
+- `3 - Status`: mostra estado, segmento e quantidade de eventos.
+- `4 - Ajuda`: mostra os comandos disponíveis.
+- `5 - Finalizar`: encerra o processo e gera/atualiza o relatório.
 
-A instância do navegador é exclusiva e iniciada sem reaproveitar cookies ou perfil pessoal. Toda autenticação necessária deve ser feita manualmente pelo operador. Nunca digite credenciais em ambientes de teste que possam ser compartilhados.
+O modo padrão usa um perfil isolado e novo, sem reutilizar sessões, favoritos ou dados salvos do Chrome. O modo `INICIAR-COM-PERFIL.bat` permite preservar favoritos e sessões, mas exige que todas as janelas do Chrome sejam fechadas antes da abertura e deve ser usado somente quando essa escolha for aprovada pela política interna. A ferramenta não lê nem grava cookies, storages ou credenciais nos eventos, mas o próprio perfil do Chrome continua contendo os dados gerenciados pelo Chrome.
+
+O navegador agora é iniciado com viewport responsivo e solicitação de janela maximizada. Toda autenticação necessária deve ser feita manualmente pelo operador. Nunca digite credenciais em ambientes de teste que possam ser compartilhados.
+
+Quando uma URL, título ou elemento indicar CAPTCHA ou validação humana, o relatório registra apenas um evento `human_validation_detected` com a orientação de intervenção manual. O conteúdo da validação não é capturado. A URL de navegação é sanitizada antes de ser gravada, inclusive no campo `navigation.url`.
 
 ## Dados gerados
 
@@ -84,7 +88,7 @@ Se o processo for interrompido enquanto estava gravando, o resumo ficará com es
 
 ## Empacotamento Windows
 
-O código inclui `INICIAR.bat` para inicialização simplificada. A geração de um `.exe` pode ser adicionada em uma etapa de distribuição usando, por exemplo, `pkg` ou `@yao-pkg/pkg`, após validar a política de distribuição do Playwright e do navegador. Esta entrega não finge fornecer um executável que ainda não foi compilado.
+O código inclui `INICIAR.bat` para o modo isolado e `INICIAR-COM-PERFIL.bat` para o modo de perfil existente. A geração de um `.exe` pode ser adicionada em uma etapa de distribuição usando, por exemplo, `pkg` ou `@yao-pkg/pkg`, após validar a política de distribuição do Playwright e do navegador. Esta entrega não finge fornecer um executável que ainda não foi compilado.
 
 ## Limitações conhecidas
 
