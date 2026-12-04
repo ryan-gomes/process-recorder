@@ -1,0 +1,15 @@
+{
+  "name": "chrome-mcp-connection-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PoC local que usa o Chrome DevTools MCP por stdio para listar, selecionar e observar uma aba.",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}
