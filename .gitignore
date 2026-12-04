@@ -25,3 +25,4 @@ user-data-dir/
 *.tmp
 *.partial
 *.lock
+controle.json

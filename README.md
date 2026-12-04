@@ -29,7 +29,7 @@ npm install
 npx playwright install chromium
 ```
 
-No Windows, execute `INICIAR.bat` para o modo recomendado com perfil isolado. Na primeira execução ele prepara automaticamente as dependências e o navegador Playwright, desde que o Node.js esteja instalado e haja conexão para o download inicial. Para usar os dados já disponíveis no Chrome, execute separadamente `INICIAR-COM-PERFIL.bat`. Esse segundo arquivo inicia a mesma aplicação em modo de perfil existente e solicita confirmação do caminho e do uso do perfil.
+No Windows, execute somente `INICIAR.bat`. Na primeira execução ele prepara as dependências e abre uma instância própria do Chrome com o perfil persistente configurado em `%LOCALAPPDATA%\ProcessRecorder\ChromeProfile`. O Chrome pessoal pode continuar aberto porque essa instância usa outro diretório de dados.
 
 ## Uso
 
@@ -45,7 +45,8 @@ Depois de iniciar a gravação, um menu numerado é reapresentado continuamente.
 - `4 - Ajuda`: mostra os comandos disponíveis.
 - `5 - Finalizar`: encerra o processo e gera/atualiza o relatório.
 
-O modo padrão usa um perfil isolado e novo, sem reutilizar sessões, favoritos ou dados salvos do Chrome. O modo `INICIAR-COM-PERFIL.bat` permite preservar favoritos e sessões, mas exige que todas as janelas do Chrome sejam fechadas antes da abertura e deve ser usado somente quando essa escolha for aprovada pela política interna. A ferramenta não lê nem grava cookies, storages ou credenciais nos eventos, mas o próprio perfil do Chrome continua contendo os dados gerenciados pelo Chrome.
+O perfil do Process Recorder é persistente: o operador pode fazer login manualmente na primeira utilização e a sessão ficará disponível nas próximas gravações. Esse perfil é separado do Chrome pessoal. Para usar outro caminho, edite a linha `PROCESS_RECORDER_PROFILE_PATH` no `INICIAR.bat` antes da execução.
+
 
 O navegador agora é iniciado com viewport responsivo e solicitação de janela maximizada. Toda autenticação necessária deve ser feita manualmente pelo operador. Nunca digite credenciais em ambientes de teste que possam ser compartilhados.
 
@@ -59,7 +60,11 @@ Por padrão ficam em `dados/processos/PROC-.../`:
 - `resumo.json`: metadados, estado e contagens.
 - `relatorio.html`: relatório consolidado legível no navegador.
 
+O nome do procedimento, a descrição e a observação inicial informados no cadastro ficam no `resumo.json`, nos campos `name`, `description` e `initialNote`. Eles não são repetidos em cada linha do JSONL porque são metadados do processo, e não eventos individuais.
+
 Esses diretórios são ignorados pelo Git. Não remova essa regra sem uma revisão de privacidade e sem anonimizar os dados.
+
+Se a janela do controle desaparecer ou ficar inacessível, abra `PARAR-GRAVACAO.bat`. Ele localiza gravações ativas e permite escolher entre finalizar gerando o relatório ou interromper preservando a sessão para retomada. A aplicação também monitora o arquivo temporário `controle.json` dentro do diretório do processo.
 
 ## Política de segurança
 
@@ -88,7 +93,7 @@ Se o processo for interrompido enquanto estava gravando, o resumo ficará com es
 
 ## Empacotamento Windows
 
-O código inclui `INICIAR.bat` para o modo isolado e `INICIAR-COM-PERFIL.bat` para o modo de perfil existente. A geração de um `.exe` pode ser adicionada em uma etapa de distribuição usando, por exemplo, `pkg` ou `@yao-pkg/pkg`, após validar a política de distribuição do Playwright e do navegador. Esta entrega não finge fornecer um executável que ainda não foi compilado.
+O código inclui somente `INICIAR.bat` para inicialização e `PARAR-GRAVACAO.bat` para controle de emergência. A geração de um `.exe` pode ser adicionada em uma etapa de distribuição usando, por exemplo, `pkg` ou `@yao-pkg/pkg`, após validar a política de distribuição do Playwright e do navegador. Esta entrega não finge fornecer um executável que ainda não foi compilado.
 
 ## Limitações conhecidas
 

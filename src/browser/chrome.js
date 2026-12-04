@@ -3,11 +3,26 @@ const os = require('node:os');
 const fs = require('node:fs/promises');
 const { chromium } = require('playwright');
 
-async function launchIsolatedBrowser(processId) {
-  const profile = path.join(os.tmpdir(), 'process-recorder', processId);
-  await fs.mkdir(profile, { recursive: true });
-  const options = { headless: false, args: ['--disable-background-networking', '--disable-component-update', '--no-first-run'] };
-  try { return await chromium.launchPersistentContext(profile, { ...options, channel: 'chrome' }); }
-  catch { return chromium.launchPersistentContext(profile, options); }
+function configuredProfilePath() {
+  return path.resolve(process.env.PROCESS_RECORDER_PROFILE_PATH || path.join(process.env.LOCALAPPDATA || os.homedir(), 'ProcessRecorder', 'ChromeProfile'));
 }
-module.exports = { launchIsolatedBrowser };
+
+async function launchBrowser(processId, options = {}) {
+  const userDataDir = path.resolve(options.profilePath || configuredProfilePath());
+  await fs.mkdir(userDataDir, { recursive: true });
+  const launchOptions = {
+    headless: false,
+    viewport: null,
+    args: ['--start-maximized', '--window-size=1920,1080', '--no-first-run', '--no-default-browser-check']
+  };
+  try {
+    return await chromium.launchPersistentContext(userDataDir, { ...launchOptions, channel: 'chrome' });
+  } catch (error) {
+    if (/profile|user data|lock|already|process/i.test(error.message)) {
+      throw new Error(`Não foi possível abrir o perfil configurado em ${userDataDir}. Feche somente a instância do Process Recorder, se já estiver aberta. O Chrome pessoal pode continuar aberto. Detalhe: ${error.message}`);
+    }
+    return chromium.launchPersistentContext(userDataDir, launchOptions);
+  }
+}
+
+module.exports = { launchBrowser, configuredProfilePath };

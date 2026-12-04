@@ -2,11 +2,14 @@
 
 ## Antes de começar
 
-1. Para o uso recomendado, abra `INICIAR.bat` (Windows) ou execute `npm start` em ambiente de desenvolvimento. Esse caminho usa um perfil isolado.
-2. Se precisar dos favoritos ou sessões já existentes, feche todas as janelas do Chrome e abra `INICIAR-COM-PERFIL.bat`. Não abra os dois inicializadores ao mesmo tempo.
-3. Escolha **1 - Iniciar nova gravação**.
-4. Informe o nome do procedimento. A descrição e a observação inicial são opcionais.
-5. O `INICIAR-COM-PERFIL.bat` solicitará confirmação do caminho e do uso do perfil existente.
+1. Abra `INICIAR.bat` (Windows) ou execute `npm start` em ambiente de desenvolvimento.
+2. A aplicação abrirá uma instância própria do Chrome usando o perfil persistente configurado em `%LOCALAPPDATA%\ProcessRecorder\ChromeProfile`. O Chrome pessoal pode continuar aberto.
+3. Na primeira utilização, faça manualmente os logins necessários nessa instância própria.
+4. Escolha **1 - Iniciar nova gravação**.
+5. Informe o nome do procedimento. A descrição e a observação inicial são opcionais.
+6. O nome, a descrição e a observação ficam salvos no `resumo.json` do processo.
+
+O nome, a descrição e a observação inicial ficam salvos em `dados/processos/PROC-.../resumo.json`, nos campos `name`, `description` e `initialNote`.
 
 ## Durante o procedimento
 
@@ -29,6 +32,8 @@ Quando a demanda inteira terminar, escolha `5` e confirme. Não use `PAUSAR` com
 ## Se a aplicação fechar inesperadamente
 
 Abra novamente e escolha **2 - Retomar gravação existente**. Confirme o processo interrompido. Uma nova janela isolada poderá ser aberta, e uma nova autenticação manual pode ser necessária.
+
+Se a janela do controle estiver inacessível, abra `PARAR-GRAVACAO.bat`. Escolha a gravação ativa e selecione finalizar para gerar o relatório ou interromper para preservar a sessão para retomada. O utilitário possui um fallback direto caso a aplicação principal não responda.
 
 ## Regras essenciais
 

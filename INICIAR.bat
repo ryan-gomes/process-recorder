@@ -1,6 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+title Process Recorder - Controle da gravacao
+
+rem Perfil persistente exclusivo do Process Recorder. Edite esta linha se a empresa usar outro caminho.
+set "PROCESS_RECORDER_PROFILE_PATH=%LOCALAPPDATA%\ProcessRecorder\ChromeProfile"
+
 where node >nul 2>nul
 if errorlevel 1 (
   echo Node.js 20 ou superior nao foi encontrado.
@@ -24,4 +29,6 @@ if not exist "node_modules\playwright\package.json" (
   )
 )
 node src\index.js
-if errorlevel 1 pause
+echo.
+echo O Process Recorder foi encerrado. Esta janela permanecera aberta para consulta.
+pause
