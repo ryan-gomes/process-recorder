@@ -1,35 +1,46 @@
 # Process Recorder
 
-Gravador local e conservador de procedimentos manuais realizados em navegadores. A aplicação observa uma instância controlada do Chrome/Chromium e registra eventos técnicos suficientes para analisar posteriormente um processo operacional. Ela **não automatiza decisões, cliques, preenchimentos, autenticação ou CAPTCHA**.
+Gravador local e conservador de procedimentos manuais realizados no Chrome habitual do operador. A aplicação observa, mediante autorização manual pelo Chrome DevTools MCP, uma aba escolhida e registra eventos técnicos para análise posterior. Ela não automatiza decisões, cliques, preenchimentos, autenticação ou CAPTCHA.
 
-> **Estado da entrega:** MVP funcional em Node.js + Playwright. A captura é local, incremental e orientada à privacidade. Testes devem usar somente ambientes locais ou de demonstração.
+## Estado atual
 
-## Arquitetura proposta
+A integração MCP está em validação incremental. A conexão autorizada, a listagem de abas, a seleção de uma aba, a observação básica de navegação e a desconexão sem fechar o Chrome foram integradas. A captura de eventos DOM ainda será migrada em etapa posterior.
 
-- `src/cli`: interface de terminal e comandos durante a gravação.
-- `src/process`: ciclo de vida de processo e segmentos, incluindo recuperação.
-- `src/browser`: inicialização do navegador e observação das páginas.
-- `src/capture`: coleta de eventos DOM e navegação.
-- `src/security`: sanitização de URLs, metadados e política conservadora de valores.
-- `src/reports`: gravação JSONL, resumo JSON e relatório HTML.
-- `tests`: testes automatizados e página HTML de demonstração.
+## Arquitetura
 
-O modelo de dados separa **processo** (demanda completa), **segmento** (período contínuo de gravação) e **evento** (interação individual). Cada evento é escrito imediatamente em uma linha JSONL, reduzindo perda em encerramentos inesperados.
+- `src/cli`: interface de terminal e controle da gravação.
+- `src/browser/chrome-mcp-client.js`: cliente MCP com allowlist de ferramentas.
+- `src/browser/chrome-connection.js`: ciclo de vida, listagem e seleção da aba.
+- `src/browser/mcp-browser-monitor.js`: observação da aba selecionada.
+- `src/process`: processos, segmentos, pausa, retomada e recuperação.
+- `src/security`: sanitização de URLs e classificação conservadora de valores.
+- `src/reports`: JSONL incremental, resumo e relatório HTML.
+- `tests`: testes automatizados e páginas locais de demonstração.
 
-## Pré-requisitos
+A conexão MCP não é convertida em Playwright ou CDP direto. O cliente usa o protocolo MCP por `stdio` e mantém os identificadores temporários das abas somente em memória.
+
+## Requisitos
 
 - Windows 10/11 ou Linux/macOS para desenvolvimento.
 - Node.js 20 ou superior.
-- Chrome instalado no Windows, ou Chromium gerenciado pelo Playwright.
+- Google Chrome 144 ou superior.
+- npm disponível.
 
-## Instalação para desenvolvimento
+## Instalação e autorização
 
 ```bash
 npm install
-npx playwright install chromium
 ```
 
-No Windows, execute somente `INICIAR.bat`. Na primeira execução ele prepara as dependências e abre uma instância própria do Chrome com o perfil persistente configurado em `%LOCALAPPDATA%\ProcessRecorder\ChromeProfile`. O Chrome pessoal pode continuar aberto porque essa instância usa outro diretório de dados.
+No Chrome habitual, abra:
+
+```text
+chrome://inspect/#remote-debugging
+```
+
+Habilite o remote debugging e confirme manualmente a autorização apresentada pelo Chrome. Mantenha uma aba comum `http://` ou `https://` aberta para seleção. O Process Recorder não cria outro perfil, não inicia uma segunda instância e não fecha o navegador habitual.
+
+O servidor oficial usado nesta integração é fixado na versão `1.16.0`. Para testar outra versão de forma controlada, defina `PROCESS_RECORDER_MCP_VERSION` antes de iniciar.
 
 ## Uso
 
@@ -37,42 +48,25 @@ No Windows, execute somente `INICIAR.bat`. Na primeira execução ele prepara as
 npm start
 ```
 
-Depois de iniciar a gravação, um menu numerado é reapresentado continuamente. O operador pode escolher:
+O operador escolhe entre iniciar uma gravação nova, retomar uma existente, consultar gravações ou abrir a ajuda. Ao iniciar ou retomar, o programa conecta ao Chrome, lista as abas, solicita a seleção manual e confirma a aba acompanhada.
 
-- `1 - Pausar`: fecha o segmento atual, registra o intervalo e mantém o navegador aberto.
-- `2 - Retomar`: cria novo segmento com o mesmo processo.
-- `3 - Status`: mostra estado, segmento e quantidade de eventos.
-- `4 - Ajuda`: mostra os comandos disponíveis.
-- `5 - Finalizar`: encerra o processo e gera/atualiza o relatório.
-
-O perfil do Process Recorder é persistente: o operador pode fazer login manualmente na primeira utilização e a sessão ficará disponível nas próximas gravações. Esse perfil é separado do Chrome pessoal. Para usar outro caminho, edite a linha `PROCESS_RECORDER_PROFILE_PATH` no `INICIAR.bat` antes da execução.
-
-
-O navegador agora é iniciado com viewport responsivo e solicitação de janela maximizada. Toda autenticação necessária deve ser feita manualmente pelo operador. Nunca digite credenciais em ambientes de teste que possam ser compartilhados.
-
-Quando uma URL, título ou elemento indicar CAPTCHA ou validação humana, o relatório registra apenas um evento `human_validation_detected` com a orientação de intervenção manual. O conteúdo da validação não é capturado. A URL de navegação é sanitizada antes de ser gravada, inclusive no campo `navigation.url`.
+Durante a gravação, o menu oferece pausa, retomada, status, ajuda e finalização. Nesta fase, o monitor registra somente abertura lógica, navegação, alteração de título, fechamento lógico e perda da conexão. A desconexão encerra apenas a sessão MCP; o Chrome continua aberto.
 
 ## Dados gerados
 
-Por padrão ficam em `dados/processos/PROC-.../`:
+Por padrão, os arquivos ficam em `dados/processos/PROC-.../`:
 
-- `segmento-001.jsonl`, `segmento-002.jsonl`: eventos incrementais, um JSON por linha.
+- `segmento-001.jsonl`, `segmento-002.jsonl`: eventos incrementais.
 - `resumo.json`: metadados, estado e contagens.
-- `relatorio.html`: relatório consolidado legível no navegador.
+- `relatorio.html`: relatório consolidado.
 
-O nome do procedimento, a descrição e a observação inicial informados no cadastro ficam no `resumo.json`, nos campos `name`, `description` e `initialNote`. Eles não são repetidos em cada linha do JSONL porque são metadados do processo, e não eventos individuais.
+Esses diretórios são ignorados pelo Git. Não remova essa regra sem revisão de privacidade.
 
-Esses diretórios são ignorados pelo Git. Não remova essa regra sem uma revisão de privacidade e sem anonimizar os dados.
+## Segurança
 
-Se a janela do controle desaparecer ou ficar inacessível, abra `PARAR-GRAVACAO.bat`. Ele localiza gravações ativas e permite escolher entre finalizar gerando o relatório ou interromper preservando a sessão para retomada. A aplicação também monitora o arquivo temporário `controle.json` dentro do diretório do processo.
+A aplicação não registra cookies, `localStorage`, `sessionStorage`, cabeçalhos, corpos HTTP, screenshots, teclas individuais, senhas, tokens, CAPTCHA ou conteúdo de uploads. URLs são persistidas sem query strings e fragmentos. A captura ocorre somente na aba selecionada.
 
-## Política de segurança
-
-A primeira versão não registra cookies, `localStorage`, `sessionStorage`, cabeçalhos, corpos HTTP, screenshots, teclas individuais, senhas, tokens, CAPTCHA ou conteúdo de uploads. URLs são persistidas sem query string e fragmento. Valores de formulário só são registrados quando a classificação é claramente segura; valores incertos são omitidos.
-
-A captura ocorre somente na instância aberta pela aplicação. Durante `PAUSAR`, a fila de eventos do navegador é descartada e nenhum evento ocorrido no intervalo é persistido. Isso é deliberado: o intervalo pode conter CAPTCHA, autenticação ou intervenção humana que não deve entrar no log.
-
-Leia também [`docs/SECURITY.md`](docs/SECURITY.md) e [`docs/EVENTOS.md`](docs/EVENTOS.md).
+O servidor MCP possui capacidades mais amplas que a allowlist usada pelo Process Recorder. O cliente principal chama somente `list_pages` e `select_page` nesta fase. A captura DOM será avaliada separadamente, depois da consulta aos esquemas reais das ferramentas MCP.
 
 ## Testes
 
@@ -81,30 +75,16 @@ npm test
 npm run test:browser
 ```
 
-Os testes de navegador usam [`tests/fixtures/test-page.html`](tests/fixtures/test-page.html), sem dados reais. O teste browser pode exigir `npx playwright install chromium`.
+Os testes de navegador antigos usam somente páginas locais de demonstração. Os testes da camada MCP usam clientes falsos e não acessam o Chrome habitual.
 
-## Exemplos
+## Limitações desta fase
 
-Os arquivos em [`examples/`](examples/) mostram um resumo JSON, um segmento JSONL e um relatório HTML produzidos com dados totalmente fictícios e sanitizados.
+A aplicação acompanha uma aba por vez. A seleção de várias abas será avaliada depois da validação da integração básica. Cliques, campos, checkbox, radio, select, formulários, mensagens e detecção de validações humanas ainda não foram migrados para o monitor MCP.
 
-## Recuperação
+O monitor depende de polling MCP. Mudanças muito rápidas podem ser consolidadas entre duas consultas. A aba fechada não é substituída automaticamente por outra. Se a conexão for perdida, o processo é preservado como interrompido para retomada posterior mediante nova autorização e seleção explícita.
 
-Se o processo for interrompido enquanto estava gravando, o resumo ficará com estado `interrompido` e o segmento em `interrompido`. Na próxima inicialização, o processo será listado para retomada mediante confirmação. Nenhuma gravação é retomada automaticamente.
+## Recuperação e parada externa
 
-## Empacotamento Windows
+Se o processo for interrompido enquanto grava, seu resumo ficará como `interrompido` e poderá ser retomado na próxima inicialização. `PARAR-GRAVACAO.bat` continua usando o arquivo `controle.json` para solicitar finalização ou interrupção. Nenhum desses caminhos fecha o Chrome habitual.
 
-O código inclui somente `INICIAR.bat` para inicialização e `PARAR-GRAVACAO.bat` para controle de emergência. A geração de um `.exe` pode ser adicionada em uma etapa de distribuição usando, por exemplo, `pkg` ou `@yao-pkg/pkg`, após validar a política de distribuição do Playwright e do navegador. Esta entrega não finge fornecer um executável que ainda não foi compilado.
-
-## Limitações conhecidas
-
-- A observação de páginas depende das APIs DOM disponíveis e pode não identificar semanticamente componentes desenhados em canvas ou shadow DOM fechado.
-- Mensagens dinâmicas são amostradas por seletor e agrupadas; nem toda mutação visual é registrada.
-- A URL sanitizada perde parâmetros e fragmentos por segurança.
-- O título e alguns metadados podem mudar entre o evento e a persistência.
-- O monitor não interpreta se um clique é uma etapa válida; essa classificação é posterior.
-- A aplicação não captura o conteúdo integral de formulários nem de documentos.
-- Aberturas criadas por downloads, pop-ups bloqueados ou ações fora da instância podem não aparecer.
-
-## Entrega e responsabilidade
-
-Antes de usar em portais governamentais, faça revisão jurídica, de segurança e de governança de dados. O operador é responsável por pausar a gravação antes de inserir informações que não devem ser documentadas.
+Consulte também [`docs/ARQUITETURA-MCP.md`](docs/ARQUITETURA-MCP.md), [`docs/MIGRACAO-MCP.md`](docs/MIGRACAO-MCP.md), [`docs/SECURITY.md`](docs/SECURITY.md) e [`docs/EVENTOS.md`](docs/EVENTOS.md).

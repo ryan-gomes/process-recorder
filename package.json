@@ -8,10 +8,10 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test",
-    "test:browser": "node tests/browser-smoke.test.js",
-    "prepare": "playwright install chromium"
+    "test:browser": "node tests/browser-smoke.test.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
     "playwright": "^1.56.1"
   },
   "engines": {

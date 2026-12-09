@@ -1,6 +1,6 @@
 # Chrome MCP Connection Test
 
-Segunda PoC independente do Process Recorder. Ela verifica se o problema inicial pode ser resolvido usando o servidor oficial `chrome-devtools-mcp` como intermediário local pelo protocolo MCP/stdio.
+PoC que validou a conexão do Process Recorder com o Chrome habitual usando o servidor oficial `chrome-devtools-mcp` como intermediário local pelo protocolo MCP/stdio. A camada validada agora está sendo incorporada à aplicação principal.
 
 ## O que esta PoC faz
 
@@ -73,6 +73,8 @@ Se falhar, a mensagem deve ser preservada no terminal sem tentar portas alternat
 
 **Teste Windows inicial:** o servidor MCP iniciou, a autorização foi exibida e `list_pages` respondeu, mas nenhuma aba web foi retornada. A primeira versão também passou `--no-update-checks`, opção rejeitada pela versão atual do pacote; a correção remove essa flag e mantém a desativação por variáveis de ambiente documentadas.
 
-**Ainda precisa ser testado no Windows com Chrome habitual:** listagem real após a correção, seleção, navegação manual e confirmação de que o Chrome permanece aberto após a desconexão.
+**Teste real confirmado pelo operador no Windows:** autorização, listagem de abas, seleção, navegação manual e desconexão sem fechar o Chrome.
 
-Esta pasta não altera nenhum arquivo do Process Recorder original.
+**Próxima etapa:** a captura DOM e a seleção de várias abas serão desenvolvidas somente depois da validação da integração básica na aplicação principal.
+
+O código de referência desta PoC foi incorporado gradualmente à aplicação principal. A pasta permanece durante a migração para preservar os testes e a documentação da conexão validada.
