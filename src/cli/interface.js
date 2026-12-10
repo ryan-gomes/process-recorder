@@ -123,6 +123,10 @@ async function run() {
         console.log(`\nConexão MCP perdida: ${error.message}`);
         console.log('O processo será preservado como interrompido. Não será selecionada outra aba automaticamente.');
         await close(true);
+      },
+      onCaptureError: async (error) => {
+        console.log(`\nCaptura temporariamente indisponível: ${error.message}`);
+        console.log('A conexão MCP continua ativa; a captura será tentada novamente na próxima consulta.');
       }
     });
     await monitor.start();
@@ -158,7 +162,7 @@ async function run() {
   }, 1000);
 
   console.log(`\nGravação ${manager.summary.processId} iniciada.`);
-  console.log('A aba selecionada será acompanhada somente por navegação e alteração de título nesta etapa.');
+  console.log('A aba selecionada será acompanhada por navegação, título e interações seguras nesta etapa.');
   while (!exiting) {
     printRecordingMenu(manager.currentStatus());
     const command = clean(await ask(rl, '\nDigite o número da ação: '));

@@ -4,16 +4,16 @@ Esta etapa substitui a inicialização própria do Chrome pela conexão autoriza
 
 ## Componentes
 
-- `src/browser/chrome-mcp-client.js`: cliente MCP com versão do servidor fixada e allowlist de `list_pages` e `select_page`.
+- `src/browser/chrome-mcp-client.js`: cliente MCP com versão do servidor fixada e allowlist de `list_pages`, `select_page` e `evaluate_script`.
 - `src/browser/chrome-connection.js`: ciclo de vida, espera da autorização, listagem e seleção em memória.
-- `src/browser/mcp-browser-monitor.js`: polling da aba selecionada e eventos de abertura, navegação, título e fechamento.
+- `src/browser/mcp-browser-monitor.js`: polling da aba selecionada, título completo, ciclo de vida e captura passiva filtrada de interações.
 - `src/cli/interface.js`: conexão e seleção antes da criação ou retomada do processo.
 
 A aplicação não usa `connectOverCDP()` e não transforma o transporte MCP em Playwright. O Chrome permanece sob controle do operador. O encerramento chama somente `client.close()` do protocolo MCP.
 
 ## Escopo desta etapa
 
-Foram integrados conexão, seleção única, navegação, alteração de título, fechamento lógico da aba, perda de conexão, pausa, retomada e desconexão. A captura DOM ainda não foi migrada. Cliques, campos, formulários, mensagens e validações humanas dependem de uma investigação separada sobre as ferramentas MCP e seus esquemas.
+Foram integrados conexão, seleção única, navegação, título completo, fechamento lógico da aba, perda de conexão, pausa, retomada e desconexão. A ferramenta `evaluate_script` foi consultada pelo esquema real do servidor `1.16.0` e é usada somente para listeners passivos. O monitor registra cliques, alterações de input sem valor, estados de checkbox e radio, select e submissão resumida de formulário. Mensagens dinâmicas ainda não são capturadas.
 
 Os identificadores MCP das abas são temporários e ficam somente em memória. Eles não entram nos identificadores de processo, segmento ou evento.
 

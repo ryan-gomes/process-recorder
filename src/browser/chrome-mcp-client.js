@@ -3,7 +3,7 @@ const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio');
 const { sanitizeUrl } = require('../security/filters');
 
 const DEFAULT_SERVER_VERSION = '1.16.0';
-const ALLOWED_TOOLS = new Set(['list_pages', 'select_page']);
+const ALLOWED_TOOLS = new Set(['list_pages', 'select_page', 'evaluate_script']);
 
 function readText(result) {
   return result && Array.isArray(result.content)
@@ -36,6 +36,39 @@ function pagesFromResult(result) {
   return parseTextPages(readText(result));
 }
 
+function unwrapValue(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  if (Object.prototype.hasOwnProperty.call(value, 'result')) return unwrapValue(value.result);
+  if (Object.prototype.hasOwnProperty.call(value, 'value') && Object.keys(value).length <= 2) return unwrapValue(value.value);
+  if (Object.prototype.hasOwnProperty.call(value, 'output') && Object.keys(value).length <= 2) return unwrapValue(value.output);
+  return value;
+}
+
+function parseJsonText(text) {
+  const normalized = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  if (!normalized) return undefined;
+  try { return JSON.parse(normalized); } catch {}
+  const firstObject = normalized.indexOf('{');
+  const lastObject = normalized.lastIndexOf('}');
+  if (firstObject >= 0 && lastObject > firstObject) {
+    try { return JSON.parse(normalized.slice(firstObject, lastObject + 1)); } catch {}
+  }
+  const firstArray = normalized.indexOf('[');
+  const lastArray = normalized.lastIndexOf(']');
+  if (firstArray >= 0 && lastArray > firstArray) {
+    try { return JSON.parse(normalized.slice(firstArray, lastArray + 1)); } catch {}
+  }
+  return normalized;
+}
+
+function valueFromResult(result) {
+  if (result?.structuredContent) {
+    const value = unwrapValue(result.structuredContent);
+    return typeof value === 'string' ? parseJsonText(value) : value;
+  }
+  return unwrapValue(parseJsonText(readText(result)));
+}
+
 class ChromeMcpClient {
   constructor(options = {}) {
     this.serverVersion = options.serverVersion || process.env.PROCESS_RECORDER_MCP_VERSION || DEFAULT_SERVER_VERSION;
@@ -62,7 +95,10 @@ class ChromeMcpClient {
   async callAllowed(name, args = {}) {
     if (!ALLOWED_TOOLS.has(name)) throw new Error(`Ferramenta MCP não permitida pela aplicação: ${name}`);
     const result = await this.client.callTool({ name, arguments: args });
-    if (result.isError) throw new Error(`A ferramenta MCP ${name} retornou erro.`);
+    if (result.isError) {
+      const detail = readText(result).trim();
+      throw new Error(`A ferramenta MCP ${name} retornou erro${detail ? `: ${detail}` : '.'}`);
+    }
     return result;
   }
 
@@ -75,6 +111,18 @@ class ChromeMcpClient {
     return pagesFromResult(await this.callAllowed('select_page', { pageId, bringToFront: false }));
   }
 
+  async evaluateScript(pageId, source, options = {}) {
+    if (!Number.isInteger(pageId)) throw new Error('Identificador temporário de aba inválido.');
+    const result = await this.callAllowed('evaluate_script', {
+      pageId,
+      function: source,
+      format: 'function',
+      waitForStableDom: false,
+      ...options
+    });
+    return valueFromResult(result);
+  }
+
   async close() {
     if (!this.connected) return;
     this.connected = false;
@@ -82,4 +130,4 @@ class ChromeMcpClient {
   }
 }
 
-module.exports = { ChromeMcpClient, ALLOWED_TOOLS, DEFAULT_SERVER_VERSION, pagesFromResult };
+module.exports = { ChromeMcpClient, ALLOWED_TOOLS, DEFAULT_SERVER_VERSION, pagesFromResult, valueFromResult };

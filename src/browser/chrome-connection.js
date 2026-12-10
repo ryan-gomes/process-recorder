@@ -37,10 +37,30 @@ class ChromeConnection {
     return this.selectedPageId;
   }
 
+  async evaluateScript(source, options = {}) {
+    if (!Number.isInteger(this.selectedPageId)) throw new Error('Nenhuma aba foi selecionada.');
+    if (typeof this.client.evaluateScript !== 'function') throw new Error('A avaliação de script não está disponível no cliente MCP.');
+    return this.client.evaluateScript(this.selectedPageId, source, options);
+  }
+
   async selectedPageInfo() {
     if (!Number.isInteger(this.selectedPageId)) return null;
     const page = (await this.client.listPages()).find((item) => item.id === this.selectedPageId);
-    if (page) this.selectedPage = page;
+    if (page) {
+      if (typeof this.client.evaluateScript === 'function') {
+        try {
+          const metadata = await this.client.evaluateScript(this.selectedPageId, '() => ({ title: document.title, url: location.origin + location.pathname })');
+          if (metadata && typeof metadata === 'object') {
+            if (typeof metadata.title === 'string') page.title = metadata.title;
+            if (typeof metadata.url === 'string') page.url = metadata.url;
+          }
+        } catch {
+          // Durante F5 o contexto JavaScript pode desaparecer por um ciclo.
+          // A informação de list_pages continua suficiente para o polling seguinte.
+        }
+      }
+      this.selectedPage = page;
+    }
     return page || null;
   }
 

@@ -50,7 +50,7 @@ npm start
 
 O operador escolhe entre iniciar uma gravação nova, retomar uma existente, consultar gravações ou abrir a ajuda. Ao iniciar ou retomar, o programa conecta ao Chrome, lista as abas, solicita a seleção manual e confirma a aba acompanhada.
 
-Durante a gravação, o menu oferece pausa, retomada, status, ajuda e finalização. Nesta fase, o monitor registra somente abertura lógica, navegação, alteração de título, fechamento lógico e perda da conexão. A desconexão encerra apenas a sessão MCP; o Chrome continua aberto.
+Durante a gravação, o menu oferece pausa, retomada, status, ajuda e finalização. Nesta fase, o monitor registra abertura lógica, navegação, alteração de título, cliques e alterações seguras de campos. A desconexão encerra apenas a sessão MCP; o Chrome continua aberto.
 
 ## Dados gerados
 
@@ -66,7 +66,7 @@ Esses diretórios são ignorados pelo Git. Não remova essa regra sem revisão d
 
 A aplicação não registra cookies, `localStorage`, `sessionStorage`, cabeçalhos, corpos HTTP, screenshots, teclas individuais, senhas, tokens, CAPTCHA ou conteúdo de uploads. URLs são persistidas sem query strings e fragmentos. A captura ocorre somente na aba selecionada.
 
-O servidor MCP possui capacidades mais amplas que a allowlist usada pelo Process Recorder. O cliente principal chama somente `list_pages` e `select_page` nesta fase. A captura DOM será avaliada separadamente, depois da consulta aos esquemas reais das ferramentas MCP.
+O servidor MCP possui capacidades mais amplas que a allowlist usada pelo Process Recorder. O cliente principal chama somente `list_pages`, `select_page` e `evaluate_script`. A avaliação é usada apenas para listeners passivos na aba selecionada e para obter o título completo da página.
 
 ## Testes
 
@@ -79,7 +79,7 @@ Os testes de navegador antigos usam somente páginas locais de demonstração. O
 
 ## Limitações desta fase
 
-A aplicação acompanha uma aba por vez. A seleção de várias abas será avaliada depois da validação da integração básica. Cliques, campos, checkbox, radio, select, formulários, mensagens e detecção de validações humanas ainda não foram migrados para o monitor MCP.
+A aplicação acompanha uma aba por vez. A seleção de várias abas será avaliada depois da validação da captura. Nesta fase, o monitor registra cliques associados ao elemento interativo mais próximo, alterações de input sem valor, checkbox, radio, select e submissão resumida de formulário. Mensagens dinâmicas ainda não foram migradas.
 
 O monitor depende de polling MCP. Mudanças muito rápidas podem ser consolidadas entre duas consultas. A aba fechada não é substituída automaticamente por outra. Se a conexão for perdida, o processo é preservado como interrompido para retomada posterior mediante nova autorização e seleção explícita.
 
